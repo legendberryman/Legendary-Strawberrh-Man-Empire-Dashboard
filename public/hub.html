@@ -4,30 +4,39 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>LSM Content Hub · Live Calendar &amp; Queue</title>
+  <title>LSM Content Hub · Visual Calendar &amp; Thumbnails</title>
   <style>
     :root {
-      --bg: #080f1d;
-      --card: #111b2f;
-      --card-2: #16233d;
-      --border: #233354;
+      --bg: #070d1a;
+      --surface: #0e1729;
+      --card: #121e35;
+      --card-2: #172642;
+      --border: #233558;
+      --border-soft: #1c2b47;
       --text: #f1f5f9;
       --muted: #94a3b8;
       --dim: #64748b;
       --sky: #38bdf8;
       --green: #10b981;
       --green-bg: rgba(16, 185, 129, 0.14);
-      --green-bd: rgba(16, 185, 129, 0.48);
+      --green-bd: rgba(16, 185, 129, 0.55);
       --green-tx: #6ee7b7;
       --amber: #f59e0b;
-      --amber-bg: rgba(245, 158, 11, 0.14);
-      --amber-bd: rgba(245, 158, 11, 0.5);
+      --amber-bg: rgba(245, 158, 11, 0.15);
+      --amber-bd: rgba(245, 158, 11, 0.55);
       --amber-tx: #fcd34d;
       --red: #ef4444;
       --red-bg: rgba(239, 68, 68, 0.14);
-      --red-bd: rgba(239, 68, 68, 0.5);
+      --red-bd: rgba(239, 68, 68, 0.55);
       --red-tx: #fca5a5;
       --purple: #a855f7;
+      --purple-bg: rgba(168, 85, 247, 0.18);
+      --purple-bd: rgba(168, 85, 247, 0.5);
+      --purple-tx: #e9d5ff;
+      --ig: #E1306C;
+      --fb: #1877F2;
+      --tt: #25F4EE;
+      --yt: #FF0000;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -35,15 +44,15 @@
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", sans-serif;
       min-height: 100vh;
-      padding: 18px 16px 48px;
-      line-height: 1.45;
+      padding: 16px 18px 56px;
+      line-height: 1.4;
     }
-    .wrap { max-width: 1180px; margin: 0 auto; }
+    .wrap { max-width: 1480px; margin: 0 auto; }
 
     /* Top bar */
     .topbar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
-      margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+      margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
     }
     .brand { display: flex; align-items: center; gap: 11px; }
     .logo {
@@ -52,37 +61,34 @@
       display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800;
       box-shadow: 0 4px 16px rgba(249,115,22,.28);
     }
-    .brand h1 { font-size: 21px; font-weight: 800; letter-spacing: -0.3px; }
+    .brand h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
     .brand .sub { font-size: 12px; color: var(--muted); }
 
-    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
     .live-pill {
       display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600;
       padding: 6px 11px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); color: var(--muted);
     }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
-    .dot.stale { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+    .dot-live { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
 
     .btn {
       background: var(--card); color: var(--text); border: 1px solid var(--border);
-      padding: 6px 12px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer;
-      transition: all .15s ease;
+      padding: 6px 11px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer;
+      transition: all .15s ease; display: inline-flex; align-items: center; gap: 5px; text-decoration: none;
     }
     .btn:hover { border-color: var(--sky); background: var(--card-2); }
     .btn.active { background: rgba(56,189,248,.16); border-color: var(--sky); color: #7dd3fc; }
     .btn-sm { padding: 4px 9px; font-size: 11px; border-radius: 7px; }
 
     /* Tabs */
-    .tabs {
-      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px;
-    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
     .tab {
       background: var(--card); border: 1px solid var(--border); color: var(--muted);
-      padding: 9px 15px; border-radius: 11px; font-size: 13px; font-weight: 700; cursor: pointer;
+      padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer;
       display: inline-flex; align-items: center; gap: 7px; transition: all .15s;
     }
     .tab:hover { color: var(--text); border-color: #38507d; }
-    .tab.active { background: rgba(56,189,248,.15); border-color: var(--sky); color: #ffffff; }
+    .tab.active { background: rgba(56,189,248,.16); border-color: var(--sky); color: #ffffff; }
     .tbadge {
       font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 999px;
       background: rgba(148,163,184,.18); color: var(--text);
@@ -90,97 +96,288 @@
     .tab.active .tbadge { background: var(--sky); color: #082f49; }
     .tbadge.warn { background: var(--amber-bg); color: var(--amber-tx); border: 1px solid var(--amber-bd); }
 
-    /* KPI Grid */
-    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; margin-bottom: 16px; }
-    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px; }
-    .klbl { font-size: 11px; font-weight: 700; letter-spacing: .6px; color: var(--muted); text-transform: uppercase; }
-    .kval { font-size: 25px; font-weight: 800; color: #fff; margin-top: 3px; }
-    .ksub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    /* Compact KPI + Subbar */
+    .summary-strip {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; margin-bottom: 12px;
+    }
+    .s-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 9px 13px;
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+    }
+    .s-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); }
+    .s-val { font-size: 19px; font-weight: 800; color: #fff; white-space: nowrap; }
+    .s-val small { font-size: 12px; font-weight: 600; color: var(--muted); }
 
-    /* Toolbar row */
     .subbar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
     .seg { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-    .legend { display: flex; gap: 8px; flex-wrap: wrap; }
+    .legend { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
     .leg { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; border: 1px solid; }
     .leg-g { background: var(--green-bg); border-color: var(--green-bd); color: var(--green-tx); }
     .leg-a { background: var(--amber-bg); border-color: var(--amber-bd); color: var(--amber-tx); }
     .leg-r { background: var(--red-bg); border-color: var(--red-bd); color: var(--red-tx); }
+    .leg-p { background: var(--purple-bg); border-color: var(--purple-bd); color: var(--purple-tx); }
+    .leg-m { background: rgba(148,163,184,.1); border-color: #334155; color: #cbd5e1; }
 
-    /* Calendar Grid */
-    .thead {
-      display: grid; grid-template-columns: 112px 1fr 94px 94px 86px 86px 82px; gap: 8px;
-      padding: 0 14px 8px; font-size: 11px; font-weight: 700; letter-spacing: .5px; color: var(--muted); text-transform: uppercase;
+    /* Day Quick Jump Strip */
+    .day-jump {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px;
+      scrollbar-width: thin;
     }
-    .thead > div:nth-child(n+3) { text-align: center; }
-
-    .rows { display: flex; flex-direction: column; gap: 8px; }
-    .day-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 13px; overflow: hidden;
-      transition: border-color .15s;
+    .jump-pill {
+      flex: none; background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px; transition: border-color .15s;
     }
-    .day-card:hover { border-color: #3b5383; }
-    .day-card.today { border-color: var(--sky); box-shadow: 0 0 0 1px rgba(56,189,248,.3); }
-    .day-card.yesterday { opacity: .84; }
+    .jump-pill:hover { border-color: var(--sky); }
+    .jump-pill.today { border-color: var(--sky); background: rgba(56,189,248,.14); }
+    .jump-pill .jc { font-size: 11px; font-weight: 800; color: var(--green-tx); }
+    .jump-pill .jm { font-size: 11px; font-weight: 800; color: var(--red-tx); }
 
-    .row {
-      display: grid; grid-template-columns: 112px 1fr 94px 94px 86px 86px 82px; gap: 8px; align-items: center;
-      padding: 11px 14px; cursor: pointer;
-    }
-    .dname { font-size: 15px; font-weight: 800; color: #fff; }
-    .dsub { font-size: 11px; font-weight: 700; color: var(--sky); margin-top: 2px; }
-    .dsub.yest { color: var(--muted); }
-    .dexpand { font-size: 11px; color: var(--dim); margin-top: 3px; }
-
-    .col-lf { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .thumb { width: 72px; height: 42px; object-fit: cover; border-radius: 7px; border: 1px solid #334155; flex-shrink: 0; }
-    .lf-meta { min-width: 0; }
-    .lf-title { font-size: 14px; font-weight: 700; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .lf-row2 { display: flex; align-items: center; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
-
-    .badge { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 5px; letter-spacing: .3px; border: 1px solid transparent; display: inline-block; }
+    /* Badges */
+    .badge { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 5px; letter-spacing: .3px; border: 1px solid transparent; display: inline-flex; align-items: center; gap: 4px; text-transform: uppercase; }
     .b-green { background: var(--green-bg); color: var(--green-tx); border-color: var(--green-bd); }
     .b-amber { background: var(--amber-bg); color: var(--amber-tx); border-color: var(--amber-bd); }
     .b-red { background: var(--red-bg); color: var(--red-tx); border-color: var(--red-bd); }
     .b-sky { background: rgba(56,189,248,.16); color: #7dd3fc; border-color: rgba(56,189,248,.45); }
-    .b-purple { background: rgba(168,85,247,.18); color: #d8b4fe; border-color: rgba(168,85,247,.45); }
-    .lf-sub { font-size: 11px; color: var(--muted); }
+    .b-purple { background: var(--purple-bg); color: var(--purple-tx); border-color: var(--purple-bd); }
+    .b-muted { background: rgba(100,116,139,.16); color: #cbd5e1; border-color: rgba(100,116,139,.4); }
 
-    .pill { border-radius: 9px; padding: 6px 5px; text-align: center; border: 1px solid; }
-    .p-green { background: var(--green-bg); border-color: var(--green-bd); }
-    .p-green .pval { color: var(--green-tx); }
-    .p-amber { background: var(--amber-bg); border-color: var(--amber-bd); }
-    .p-amber .pval { color: var(--amber-tx); }
-    .p-red { background: var(--red-bg); border-color: var(--red-bd); }
-    .p-red .pval { color: var(--red-tx); }
-    .pval { font-size: 14px; font-weight: 800; line-height: 1.1; }
-    .psub { font-size: 10px; color: #cbd5e1; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-    /* Expanded day details */
-    .day-detail {
-      display: none; border-top: 1px solid var(--border); background: #0d1628; padding: 12px 14px;
+    /* Day Sections (Visual Board) */
+    .days-stack { display: flex; flex-direction: column; gap: 18px; }
+    .day-section {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px 18px 18px; overflow: hidden;
     }
-    .day-card.open .day-detail { display: block; }
-    .post-list { display: flex; flex-direction: column; gap: 7px; }
-    .post-item {
-      display: grid; grid-template-columns: 118px 98px 1fr auto; gap: 10px; align-items: center;
-      background: var(--card); border: 1px solid var(--border); border-radius: 9px; padding: 8px 11px; font-size: 13px;
+    .day-section.today { border-color: var(--sky); box-shadow: 0 0 0 1px rgba(56,189,248,.35), 0 10px 32px rgba(0,0,0,.35); }
+    .day-section.yesterday { opacity: .88; }
+
+    .day-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      margin-bottom: 13px; padding-bottom: 10px; border-bottom: 1px solid var(--border-soft);
     }
-    .ptime { font-weight: 700; color: #e2e8f0; font-size: 12px; }
-    .ptime .ph { display: block; font-size: 11px; color: var(--muted); font-weight: 500; }
-    .ptitle { font-weight: 700; color: #fff; }
-    .pcap { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .day-title-wrap { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .day-title { font-size: 20px; font-weight: 800; color: #fff; letter-spacing: -0.2px; }
+    .day-stats { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-    .plat { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px; text-align: center; text-transform: uppercase; }
-    .plat-youtube { background: rgba(239,68,68,.18); color: #fca5a5; }
-    .plat-facebook { background: rgba(59,130,246,.20); color: #93c5fd; }
-    .plat-instagram { background: rgba(236,72,153,.20); color: #f9a8d4; }
-    .plat-igtrial { background: rgba(168,85,247,.22); color: #d8b4fe; }
-    .plat-tiktok { background: rgba(20,184,166,.20); color: #5eead4; }
+    /* 16:9 Long-Form Row */
+    .lf-strip {
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+      background: var(--card); border: 1px solid var(--border); border-radius: 13px;
+      padding: 11px 14px; margin-bottom: 14px; cursor: pointer; transition: border-color .15s, transform .12s;
+    }
+    .lf-strip:hover { border-color: var(--sky); transform: translateY(-1px); }
+    .lf-strip.st-green { border-left: 4px solid var(--green); }
+    .lf-strip.st-amber { border-left: 4px solid var(--amber); }
+    .lf-strip.st-red { border-left: 4px solid var(--red); }
 
-    /* Two column panels */
+    .lf-thumb-box {
+      position: relative; width: 212px; aspect-ratio: 16 / 9; flex: none;
+      border-radius: 9px; overflow: hidden; border: 2px solid var(--border); background: #0a1222;
+    }
+    .lf-strip.st-green .lf-thumb-box { border-color: var(--green); }
+    .lf-strip.st-amber .lf-thumb-box { border-color: var(--amber); }
+    .lf-strip.st-red .lf-thumb-box { border-color: var(--red); border-style: dashed; }
+    .lf-thumb-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .lf-placeholder {
+      width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; color: var(--red-tx); font-size: 12px; font-weight: 700; background: var(--red-bg);
+    }
+    .lf-num {
+      position: absolute; top: 6px; left: 6px; background: rgba(7,13,26,.85); color: #fff;
+      font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 6px; border: 1px solid rgba(255,255,255,.15);
+    }
+    .lf-aspect-tag {
+      position: absolute; bottom: 6px; right: 6px; background: rgba(7,13,26,.82); color: #cbd5e1;
+      font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 5px;
+    }
+
+    .lf-info { flex: 1; min-width: 220px; }
+    .lf-kicker { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); margin-bottom: 3px; }
+    .lf-name { font-size: 16px; font-weight: 800; color: #fff; margin-bottom: 8px; line-height: 1.3; }
+    .lf-plats { display: flex; flex-wrap: wrap; gap: 8px; }
+    .lf-plat-chip {
+      display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 8px;
+      font-size: 12px; font-weight: 700; border: 1px solid;
+    }
+    .lf-plat-chip .picon {
+      width: 20px; height: 20px; border-radius: 5px; display: inline-grid; place-items: center;
+      font-size: 11px; font-weight: 900; color: #fff; flex: none;
+    }
+    .lf-plat-chip.yt .picon { background: var(--yt); }
+    .lf-plat-chip.fb .picon { background: var(--fb); }
+    .lf-plat-chip.ok { background: var(--green-bg); border-color: var(--green-bd); color: var(--green-tx); }
+    .lf-plat-chip.warn { background: var(--amber-bg); border-color: var(--amber-bd); color: var(--amber-tx); }
+    .lf-plat-chip.bad { background: var(--red-bg); border-color: var(--red-bd); color: var(--red-tx); }
+    .lf-plat-chip.paused { background: var(--purple-bg); border-color: var(--purple-bd); color: var(--purple-tx); }
+    .lf-plat-chip.wait { background: rgba(100,116,139,.14); border-color: #334155; color: var(--muted); }
+
+    /* Rows x Columns Reels Matrix */
+    .matrix-scroll {
+      overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch;
+      scrollbar-color: #334155 transparent; scrollbar-width: thin;
+    }
+    .cgrid {
+      display: grid;
+      grid-auto-flow: column;
+      grid-template-rows: auto repeat(4, minmax(226px, auto));
+      grid-template-columns: 82px;
+      grid-auto-columns: 138px;
+      gap: 10px;
+      align-items: stretch;
+      width: max-content;
+      min-width: 100%;
+    }
+
+    /* Sticky left platform column */
+    .plat-corner {
+      position: sticky; left: 0; z-index: 4; background: var(--surface);
+      display: flex; align-items: flex-end; justify-content: center;
+      padding-bottom: 6px; font-size: 10px; font-weight: 800; letter-spacing: .6px;
+      text-transform: uppercase; color: var(--dim);
+    }
+    .plat-row-hdr {
+      position: sticky; left: 0; z-index: 3; background: var(--surface);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      border-right: 1px solid var(--border-soft); padding: 8px 6px; text-align: center;
+    }
+    .plat-icon {
+      width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+      font-weight: 900; font-size: 15px; color: #fff; box-shadow: 0 3px 10px rgba(0,0,0,.35);
+    }
+    .plat-icon.instagram { background: linear-gradient(135deg, #f09433, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888); }
+    .plat-icon.facebook { background: var(--fb); }
+    .plat-icon.tiktok { background: var(--tt); color: #050a14; }
+    .plat-icon.youtube { background: var(--yt); }
+    .plat-name { font-size: 11px; font-weight: 800; color: #cbd5e1; line-height: 1.15; }
+
+    /* Column header */
+    .col-hdr {
+      background: var(--card); border: 1px solid var(--border-soft); border-radius: 9px;
+      padding: 6px 8px; display: flex; flex-direction: column; justify-content: center; gap: 2px;
+      min-height: 44px;
+    }
+    .col-hdr.strong { border-top: 2px solid var(--sky); }
+    .col-hdr.trial { border-top: 2px solid var(--purple); background: rgba(168,85,247,.1); }
+    .col-hdr.extra { border-top: 2px solid #475569; }
+    .col-lbl {
+      font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .45px; color: var(--muted);
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+    }
+    .col-hdr.trial .col-lbl { color: var(--purple-tx); }
+    .col-asset { font-size: 12px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .col-asset.open { color: var(--red-tx); }
+
+    /* Reel Thumbnail Tile (Booked / Published / Staged) */
+    .tile {
+      position: relative; width: 100%; height: 100%;
+      background: var(--card); border: 2px solid var(--green); border-radius: 12px;
+      overflow: hidden; padding: 0; color: inherit; font: inherit; text-align: left; cursor: pointer;
+      display: flex; flex-direction: column; transition: transform .13s ease, box-shadow .13s ease;
+    }
+    .tile:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,.45); }
+    .tile.published, .tile.scheduled { border-color: var(--green); }
+    .tile.staged { border-color: var(--amber); }
+
+    .tile-pic {
+      position: relative; width: 100%; aspect-ratio: 9 / 13.5; background: #0a1222; overflow: hidden; flex: none;
+    }
+    .tile-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .tile-pic .no-img {
+      width: 100%; height: 100%; display: grid; place-items: center; font-size: 12px; color: var(--muted); text-align: center; padding: 8px;
+    }
+    .t-num {
+      position: absolute; top: 6px; left: 6px; background: rgba(7,13,26,.85); color: #fff;
+      font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 5px;
+      border: 1px solid rgba(255,255,255,.15);
+    }
+    .t-live {
+      position: absolute; top: 6px; right: 6px; background: var(--green); color: #052e16;
+      font-size: 9px; font-weight: 900; padding: 2px 5px; border-radius: 4px; letter-spacing: .3px;
+    }
+    .t-trial {
+      position: absolute; bottom: 6px; left: 6px; background: #7c3aed; color: #fff;
+      font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 5px; letter-spacing: .3px;
+      box-shadow: 0 2px 6px rgba(0,0,0,.5);
+    }
+    .t-check {
+      position: absolute; bottom: 6px; right: 6px; width: 22px; height: 22px; border-radius: 50%;
+      display: grid; place-items: center; font-size: 13px; font-weight: 900; color: #fff;
+      background: var(--green); box-shadow: 0 2px 6px rgba(0,0,0,.55);
+    }
+    .tile.staged .t-check { background: var(--amber); color: #1c1917; }
+
+    .tile-meta {
+      padding: 6px 8px 7px; display: flex; flex-direction: column; gap: 2px; flex: 1;
+      background: linear-gradient(180deg, #13213b, #101b30);
+    }
+    .tile-time { font-size: 12px; font-weight: 800; color: #fff; line-height: 1.2; }
+    .tile-time .ph-sub { display: block; font-size: 10px; font-weight: 600; color: var(--muted); }
+    .tile-title {
+      font-size: 11px; font-weight: 600; color: #cbd5e1; line-height: 1.25;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      margin-top: 2px;
+    }
+    .tile-st { font-size: 10px; font-weight: 800; margin-top: auto; padding-top: 3px; text-transform: uppercase; letter-spacing: .3px; }
+    .tile.published .tile-st, .tile.scheduled .tile-st { color: var(--green-tx); }
+    .tile.staged .tile-st { color: var(--amber-tx); }
+
+    /* Missing cell (Red dashed) */
+    .cell-miss {
+      position: relative; width: 100%; height: 100%; border-radius: 12px; overflow: hidden;
+      border: 2px dashed var(--red-bd); background: var(--red-bg);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+      padding: 10px 8px; text-align: center;
+    }
+    .cell-miss img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .24; filter: grayscale(.3);
+    }
+    .cell-miss > * { position: relative; z-index: 1; }
+    .miss-ic {
+      width: 26px; height: 26px; border-radius: 50%; background: var(--red); color: #fff;
+      display: grid; place-items: center; font-size: 15px; font-weight: 900;
+    }
+    .miss-lbl { font-size: 12px; font-weight: 800; color: var(--red-tx); background: rgba(7,13,26,.65); padding: 2px 7px; border-radius: 6px; }
+    .miss-sub { font-size: 10px; font-weight: 600; color: #fecaca; background: rgba(7,13,26,.55); padding: 2px 6px; border-radius: 5px; }
+
+    /* Elsewhere cell (Booked on another day) */
+    .cell-else {
+      position: relative; width: 100%; height: 100%; border-radius: 12px; overflow: hidden;
+      border: 1px solid #334155; background: #0c1425;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+      padding: 8px; text-align: center;
+    }
+    .cell-else img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .36; filter: grayscale(.45);
+    }
+    .cell-else .else-pill {
+      position: relative; z-index: 1; width: 100%;
+      background: rgba(7,13,26,.86); border: 1px solid rgba(148,163,184,.35); border-radius: 8px;
+      padding: 6px 6px; font-size: 11px; font-weight: 800; color: #e2e8f0;
+    }
+    .cell-else .else-sub { display: block; font-size: 10px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+
+    /* Paused Meta Reset cell */
+    .cell-paused {
+      width: 100%; height: 100%; border-radius: 12px;
+      border: 1px dashed var(--purple-bd); background: rgba(168,85,247,.07);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      padding: 8px; text-align: center; color: var(--purple-tx);
+    }
+    .cell-paused b { font-size: 11px; font-weight: 800; }
+    .cell-paused small { font-size: 10px; color: var(--muted); }
+
+    /* Not applicable cell */
+    .cell-na {
+      width: 100%; height: 100%; border-radius: 12px;
+      border: 1px solid rgba(35,53,88,.45); background: rgba(14,23,41,.4);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: var(--dim); font-size: 11px; font-weight: 600; text-align: center; padding: 6px;
+    }
+
+    /* Two column panels & secondary tabs */
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
     .panel { background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 15px 16px; }
     .panel.top-sky { border-top: 3px solid var(--sky); }
@@ -190,16 +387,17 @@
     .ptitle-h { font-size: 12px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: #7dd3fc; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
     .panel.top-amber .ptitle-h { color: var(--amber-tx); }
     .panel.top-green .ptitle-h { color: var(--green-tx); }
-    .panel.top-purple .ptitle-h { color: #d8b4fe; }
+    .panel.top-purple .ptitle-h { color: var(--purple-tx); }
     .pline { font-size: 13px; color: #e2e8f0; margin-bottom: 7px; }
     .pline strong { color: #fff; }
 
-    /* Cards list (reviews, queue, music) */
     .list-stack { display: flex; flex-direction: column; gap: 9px; }
     .item-card {
       background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px;
       display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
     }
+    .item-card-left { display: flex; gap: 11px; align-items: flex-start; min-width: 0; }
+    .sg-thumb { width: 52px; height: 92px; border-radius: 7px; object-fit: cover; border: 1px solid var(--border); flex: none; }
     .item-card h4 { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 3px; }
     .item-card p { font-size: 12px; color: var(--muted); }
 
@@ -209,8 +407,36 @@
     .rule-item strong { color: #fff; font-size: 13px; display: block; margin-bottom: 2px; }
     .rule-item span { color: var(--muted); font-size: 12px; }
 
+    /* KPI Grid (Queue tab) */
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; margin-bottom: 16px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px; }
+    .klbl { font-size: 11px; font-weight: 700; letter-spacing: .6px; color: var(--muted); text-transform: uppercase; }
+    .kval { font-size: 25px; font-weight: 800; color: #fff; margin-top: 3px; }
+    .ksub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(3,7,18,.78); backdrop-filter: blur(4px);
+      z-index: 90; display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--surface); border: 1px solid #354c7a; border-radius: 16px;
+      max-width: 560px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 18px 20px;
+      box-shadow: 0 24px 60px rgba(0,0,0,.65);
+    }
+    .modal-hdr { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+    .modal-hdr h3 { font-size: 18px; font-weight: 800; color: #fff; line-height: 1.3; }
+    .modal-img { width: 100%; max-height: 360px; object-fit: contain; background: #070d1a; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 12px; }
+    .modal-meta { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 12px; }
+    .modal-cap {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 11px 13px; font-size: 13px; color: #e2e8f0; white-space: pre-wrap; margin-bottom: 14px;
+    }
+    .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
     .toast {
-      position: fixed; bottom: 20px; right: 20px; background: #0f172a; border: 1px solid var(--sky);
+      position: fixed; bottom: 20px; right: 20px; z-index: 100; background: #0f172a; border: 1px solid var(--sky);
       color: #fff; padding: 10px 15px; border-radius: 10px; font-size: 13px; font-weight: 700;
       box-shadow: 0 10px 30px rgba(0,0,0,.45); opacity: 0; pointer-events: none; transition: opacity .2s;
     }
@@ -219,14 +445,18 @@
     .empty { color: var(--muted); font-size: 13px; padding: 18px; text-align: center; background: var(--card); border: 1px dashed var(--border); border-radius: 11px; }
     .error-box { max-width: 540px; margin: 60px auto; background: var(--card); border: 1px solid var(--red-bd); border-radius: 14px; padding: 24px; text-align: center; }
 
-    @media (max-width: 900px) {
+    @media (max-width: 960px) {
+      .summary-strip { grid-template-columns: repeat(2, 1fr); }
       .kpis { grid-template-columns: repeat(2, 1fr); }
-      .thead { display: none; }
-      .row { grid-template-columns: 1fr 1fr; gap: 8px; }
-      .col-day { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; }
-      .col-lf { grid-column: 1 / -1; }
       .grid2 { grid-template-columns: 1fr; }
-      .post-item { grid-template-columns: 1fr; gap: 5px; }
+    }
+    @media (max-width: 640px) {
+      body { padding: 10px 10px 44px; }
+      .day-section { padding: 12px; }
+      .lf-thumb-box { width: 100%; max-width: 320px; }
+      .cgrid { grid-template-columns: 64px; grid-auto-columns: 118px; grid-template-rows: auto repeat(4, minmax(198px, auto)); gap: 7px; }
+      .plat-icon { width: 28px; height: 28px; font-size: 13px; }
+      .plat-name { font-size: 10px; }
     }
   </style>
 </head>
@@ -234,18 +464,30 @@
   <div class="wrap" id="app">
     <div class="empty">Loading live LSM Content Hub...</div>
   </div>
+
+  <div class="modal-backdrop" id="modal" onclick="if(event.target===this)closeModal()">
+    <div class="modal-box" id="modal-box"></div>
+  </div>
+
   <div class="toast" id="toast">Copied!</div>
 
   <script>
+    const PLATFORMS = [
+      { id: "instagram", name: "Instagram", short: "IG", icon: "IG" },
+      { id: "facebook",  name: "Facebook",  short: "FB", icon: "f"  },
+      { id: "tiktok",    name: "TikTok",    short: "TT", icon: "♪"  },
+      { id: "youtube",   name: "YT Shorts", short: "YT", icon: "▶"  },
+    ];
+
     const STATE = {
       data: null,
       tab: "calendar",
       span: 7,
       showYesterday: false,
       tzMode: "both", // "lisbon" | "both" | "ph"
-      expanded: {},
       actionFilter: "all",
       gistId: new URLSearchParams(location.search).get("g") || localStorage.getItem("lsm_hub_g") || "",
+      modalItems: {},
     };
 
     if (STATE.gistId) {
@@ -271,15 +513,22 @@
       if (!hm || !hm.includes(":")) return "";
       const [h, m] = hm.split(":").map(Number);
       const nh = (h + 8) % 24;
-      const next = h + 8 >= 24 ? " (+1d)" : "";
-      return `${String(nh).padStart(2, "0")}:${String(m).padStart(2, "0")} PH${next}`;
+      const next = h + 8 >= 24 ? "+1d" : "";
+      return `${String(nh).padStart(2, "0")}:${String(m).padStart(2, "0")} PH${next ? " " + next : ""}`;
     }
 
-    function fmtTime(hm) {
+    function fmtTimeInline(hm) {
       if (!hm) return "TBD";
       if (STATE.tzMode === "lisbon") return `${hm} Lisbon`;
       if (STATE.tzMode === "ph") return toPH(hm);
       return `${hm} Lis · ${toPH(hm)}`;
+    }
+
+    function fmtTimeTile(hm) {
+      if (!hm) return "TBD";
+      if (STATE.tzMode === "lisbon") return `${hm} Lis`;
+      if (STATE.tzMode === "ph") return toPH(hm);
+      return `${hm} Lis<span class="ph-sub">${esc(toPH(hm))}</span>`;
     }
 
     function relAgo(iso) {
@@ -290,12 +539,57 @@
       return `${Math.floor(diff / 3600)}h ago`;
     }
 
+    function getThumb(d, key) {
+      if (!key || !d || !d.thumbs) return "";
+      return d.thumbs[key] || "";
+    }
+
+    function regModal(id, obj) {
+      STATE.modalItems[id] = obj;
+      return id;
+    }
+
+    function openModal(id) {
+      const item = STATE.modalItems[id];
+      if (!item) return;
+      const box = document.getElementById("modal-box");
+      const stCls = item.statusCls || "b-sky";
+      box.innerHTML = `
+        <div class="modal-hdr">
+          <h3>${esc(item.title)}</h3>
+          <button class="btn btn-sm" onclick="closeModal()">✕</button>
+        </div>
+        ${item.img ? `<img class="modal-img" src="${item.img}" alt="" />` : ""}
+        <div class="modal-meta">
+          <span class="badge ${stCls}">${esc(item.statusLabel)}</span>
+          ${item.platformLabel ? `<span class="badge b-sky">${esc(item.platformLabel)}</span>` : ""}
+          ${item.trial ? `<span class="badge b-purple">IG TRIAL</span>` : ""}
+          ${item.dayLabel ? `<span class="badge b-muted">${esc(item.dayLabel)}</span>` : ""}
+          ${item.time ? `<span class="badge b-muted">${esc(fmtTimeInline(item.time))}</span>` : ""}
+        </div>
+        ${item.caption ? `<div class="modal-cap">${esc(item.caption)}</div>` : `<div class="modal-cap" style="color:var(--muted);">No caption text saved on this slot yet.</div>`}
+        <div class="modal-actions">
+          ${item.url ? `<a class="btn active" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">Open on ${esc(item.platformLabel || "Platform")} ↗</a>` : ""}
+          ${item.fbUrl ? `<a class="btn" href="${esc(item.fbUrl)}" target="_blank" rel="noopener noreferrer">Open on Facebook ↗</a>` : ""}
+          ${item.caption ? `<button class="btn" onclick="copyText(${JSON.stringify(item.caption)}, 'Caption copied!')">📋 Copy Caption</button>` : ""}
+          ${item.paigePrompt ? `<button class="btn" onclick="copyText(${JSON.stringify(item.paigePrompt)}, 'Copied Paige prompt!')">💬 Ask Paige</button>` : ""}
+        </div>
+      `;
+      document.getElementById("modal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("modal").classList.remove("open");
+    }
+
+    document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+
     async function loadData(manual = false) {
       if (!STATE.gistId) {
         document.getElementById("app").innerHTML = `
           <div class="error-box">
             <h2 style="margin-bottom:8px;">Private LSM Content Hub</h2>
-            <p style="color:var(--muted);font-size:14px;">Open this hub using the pinned link in <strong>Sean + Paige</strong> or <strong>Sean + Carl</strong> on Telegram.</p>
+            <p style="color:var(--muted);font-size:14px;">Open this hub using the pinned link in <strong>Sean + Paige</strong> or Eldar's <strong>Paige</strong> chat on Telegram.</p>
           </div>`;
         return;
       }
@@ -320,23 +614,208 @@
       }
     }
 
-    function lfBadge(lf) {
-      const st = (lf.status || "open").toLowerCase();
-      if (lf.booked) return { cls: "b-green", txt: "SCHEDULED", sub: "YT + FB booked" };
-      if (["staging", "staged_private", "ready"].includes(st)) return { cls: "b-amber", txt: "STAGED / PRIVATE", sub: "Waiting final OK" };
-      if (st === "editing") return { cls: "b-amber", txt: "EDITING", sub: "Eddie working" };
-      if (st === "needs_yes") return { cls: "b-amber", txt: "NEEDS OK", sub: "Ready for approval" };
-      return { cls: "b-red", txt: "NOT SCHEDULED", sub: "Pick needed" };
+    function lfStatusMeta(lf) {
+      const yt = (lf.yt_status || (lf.booked ? "scheduled" : lf.status) || "missing").toLowerCase();
+      let stripCls = "st-red", ytCls = "bad", ytTxt = "Not Scheduled";
+      if (yt === "published") { stripCls = "st-green"; ytCls = "ok"; ytTxt = `✓ Live ${fmtTimeInline(lf.time)}`; }
+      else if (yt === "scheduled" || lf.booked) { stripCls = "st-green"; ytCls = "ok"; ytTxt = `✓ Scheduled ${fmtTimeInline(lf.time)}`; }
+      else if (["staged", "staging", "staged_private", "ready"].includes(yt)) { stripCls = "st-amber"; ytCls = "warn"; ytTxt = `⏱ Staged Private (${fmtTimeInline(lf.time)})`; }
+      else if (yt === "editing") { stripCls = "st-amber"; ytCls = "warn"; ytTxt = "🎬 Editing (Eddie)"; }
+      else if (yt === "needs_yes") { stripCls = "st-amber"; ytCls = "warn"; ytTxt = "🟡 Needs Approval"; }
+      else { stripCls = "st-red"; ytCls = "bad"; ytTxt = "! Pick Needed"; }
+
+      const fb = (lf.fb_status || "waiting").toLowerCase();
+      let fbCls = "wait", fbTxt = "Waiting on YT";
+      if (fb === "published") { fbCls = "ok"; fbTxt = `✓ Live ${fmtTimeInline(lf.fb_time || lf.time)}`; }
+      else if (fb === "scheduled" || fb === "booked") { fbCls = "ok"; fbTxt = `✓ Scheduled ${fmtTimeInline(lf.fb_time || lf.time)}`; }
+      else if (fb === "paused_reset") { fbCls = "paused"; fbTxt = "⏸ Paused · Meta Reset"; }
+      else if (fb === "missing" || fb === "open") { fbCls = "bad"; fbTxt = "! Not Scheduled"; }
+      return { stripCls, ytCls, ytTxt, fbCls, fbTxt };
     }
 
-    function statPill(n, target, zeroTxt, okTxt, lowTxt, showFrac) {
-      const cls = n >= target ? "p-green" : (n > 0 ? "p-amber" : "p-red");
-      const sub = n >= target ? okTxt : (n > 0 ? lowTxt : zeroTxt);
-      const val = showFrac ? `${n} / ${target}` : String(n);
-      return `<div class="pill ${cls}"><div class="pval">${val}</div><div class="psub">${esc(sub)}</div></div>`;
+    function fallbackColumns(day) {
+      // Fallback if older snapshot without `columns` arrives
+      const posts = (day.posts || []).filter(p => !p.is_long);
+      const byAsset = new Map();
+      posts.forEach(p => {
+        const k = p.asset || p.title;
+        if (!byAsset.has(k)) byAsset.set(k, { asset: p.asset || "", title: p.title, thumb_key: p.thumb_key || "", cells: {} });
+        const g = byAsset.get(k);
+        g.cells[p.platform] = { status: p.state === "Published" ? "published" : "scheduled", time: p.time, title: p.title, caption: p.caption, url: p.url, trial: !!p.trial, story: !!p.story };
+      });
+      return Array.from(byAsset.values()).map((g, i) => ({
+        col_label: `Reel #${i + 1}`,
+        slot_type: "extra",
+        asset: g.asset,
+        title: g.title,
+        thumb_key: g.thumb_key,
+        cells: Object.fromEntries(PLATFORMS.map(pl => [pl.id, g.cells[pl.id] || { status: "na", note: "" }])),
+      }));
+    }
+
+    function renderCell(d, day, col, plat, colIdx) {
+      const cell = (col.cells && col.cells[plat.id]) || { status: "na", note: "" };
+      const st = cell.status || "na";
+      const thumb = getThumb(d, col.thumb_key);
+
+      if (st === "published" || st === "scheduled" || st === "staged") {
+        const mid = regModal(`c_${day.date}_${colIdx}_${plat.id}`, {
+          title: (col.asset ? `#${col.asset} · ` : "") + (cell.title || col.title || "Scheduled Reel").replace(new RegExp(`^#?${col.asset}\\s*`), ""),
+          img: thumb,
+          statusCls: st === "staged" ? "b-amber" : "b-green",
+          statusLabel: st === "published" ? "Published Live" : (st === "staged" ? "Approved / Staged" : "Scheduled"),
+          platformLabel: plat.name,
+          trial: !!(cell.trial && plat.id === "instagram"),
+          dayLabel: day.label,
+          time: cell.time,
+          caption: cell.caption || "",
+          url: cell.url || "",
+          paigePrompt: `Paige, check #${col.asset || ""} on ${plat.name} for ${day.label} (${day.date})`,
+        });
+        const cleanTitle = (cell.title || col.title || "").replace(new RegExp(`^#?${col.asset}\\s*`), "").trim() || (col.asset ? `#${col.asset}` : "Reel");
+        return `
+          <button class="tile ${st}" onclick="openModal('${mid}')" aria-label="${esc(plat.name + ' ' + cleanTitle)}">
+            <span class="tile-pic">
+              ${thumb ? `<img src="${thumb}" alt="" loading="lazy" />` : `<span class="no-img">No thumb</span>`}
+              ${col.asset ? `<span class="t-num">#${esc(col.asset)}</span>` : ""}
+              ${st === "published" ? `<span class="t-live">LIVE</span>` : (cell.story ? `<span class="t-live" style="background:var(--sky);color:#082f49;">+STORY</span>` : "")}
+              ${cell.trial && plat.id === "instagram" ? `<span class="t-trial">IG TRIAL</span>` : ""}
+              <span class="t-check">${st === "staged" ? "⏱" : "✓"}</span>
+            </span>
+            <span class="tile-meta">
+              <span class="tile-time">${fmtTimeTile(cell.time)}</span>
+              <span class="tile-title">${esc(cleanTitle)}</span>
+              <span class="tile-st">${st === "published" ? "Posted" : (st === "staged" ? "Staged" : "Scheduled")}</span>
+            </span>
+          </button>`;
+      }
+
+      if (st === "elsewhere") {
+        return `
+          <div class="cell-else" title="Booked on ${esc(cell.other_day || '')}">
+            ${thumb ? `<img src="${thumb}" alt="" loading="lazy" />` : ""}
+            <div class="else-pill">
+              ${esc(cell.note || "Other day")}
+              <span class="else-sub">Booked other day</span>
+            </div>
+          </div>`;
+      }
+
+      if (st === "paused_reset") {
+        return `
+          <div class="cell-paused">
+            <b>⏸ Reset Pause</b>
+            <small>${esc(cell.note || "Dec 2–15")}</small>
+          </div>`;
+      }
+
+      if (st === "missing") {
+        return `
+          <div class="cell-miss">
+            ${thumb ? `<img src="${thumb}" alt="" loading="lazy" />` : ""}
+            <span class="miss-ic">!</span>
+            <span class="miss-lbl">Missing</span>
+            ${cell.note ? `<span class="miss-sub">${esc(cell.note)}</span>` : ""}
+          </div>`;
+      }
+
+      return `<div class="cell-na">${cell.note ? esc(cell.note) : "—"}</div>`;
+    }
+
+    function renderDaySection(d, day) {
+      const lf = day.long_form || {};
+      const lfMeta = lfStatusMeta(lf);
+      const lfImg = getThumb(d, lf.thumb_key) || lf.thumb || "";
+      const lfDisp = lf.reel ? `#${lf.reel} · ${lf.name}` : (lf.name || "Long-Form Not Picked Yet");
+      const lfMid = regModal(`lf_${day.date}`, {
+        title: lfDisp,
+        img: lfImg,
+        statusCls: lfMeta.stripCls === "st-green" ? "b-green" : (lfMeta.stripCls === "st-amber" ? "b-amber" : "b-red"),
+        statusLabel: `YouTube: ${lfMeta.ytTxt.replace(/^[✓⏱🎬🟡!]\s*/, "")}`,
+        platformLabel: "Long-Form (16:9)",
+        dayLabel: day.label,
+        time: lf.time,
+        caption: lf.caption || `YouTube: ${lfMeta.ytTxt}\nFacebook: ${lfMeta.fbTxt}`,
+        url: lf.url || "",
+        fbUrl: lf.fb_url || "",
+        paigePrompt: `Paige, update the Long-Form slot for ${day.label} (${day.date})`,
+      });
+
+      const cols = (day.columns && day.columns.length) ? day.columns : fallbackColumns(day);
+      const tag = day.is_today ? `<span class="badge b-sky">TODAY</span>`
+        : (day.is_tomorrow ? `<span class="badge b-sky">TOMORROW</span>`
+        : (day.is_yesterday ? `<span class="badge b-muted">YESTERDAY</span>`
+        : (day.weekday === 4 ? `<span class="badge b-purple">1-HOUR SLOT</span>` : "")));
+
+      const resetBadge = day.meta_reset ? `<span class="badge b-purple">Meta Reset (Dec 2–15)</span>` : "";
+      const bookedN = day.counts.booked_cells != null ? day.counts.booked_cells : day.counts.total;
+      const missN = day.counts.missing_cells != null ? day.counts.missing_cells : 0;
+
+      // Sticky left platform column + each video column (grid-auto-flow: column!)
+      const leftColHtml = `
+        <div class="plat-corner">Platform</div>
+        ${PLATFORMS.map(p => `
+          <div class="plat-row-hdr">
+            <span class="plat-icon ${p.id}">${p.icon}</span>
+            <span class="plat-name">${esc(p.name)}</span>
+          </div>`).join("")}`;
+
+      const colsHtml = cols.map((col, idx) => {
+        const hdrCls = col.slot_type === "trial" ? "trial" : (col.slot_type && col.slot_type.startsWith("strong") ? "strong" : "extra");
+        const cleanColTitle = col.asset ? `#${col.asset} ${String(col.title || "").replace(new RegExp(`^#?${col.asset}\\s*`), "").trim()}`.trim() : "Open Slot";
+        return `
+          <div class="col-hdr ${hdrCls}" title="${esc(cleanColTitle)}">
+            <div class="col-lbl">
+              <span>${esc(col.col_label || "Reel")}</span>
+              ${col.is_trial ? `<span style="color:#d8b4fe;">TRIAL</span>` : ""}
+            </div>
+            <div class="col-asset ${col.asset ? "" : "open"}">${esc(cleanColTitle)}</div>
+          </div>
+          ${PLATFORMS.map(p => renderCell(d, day, col, p, idx)).join("")}`;
+      }).join("");
+
+      return `
+        <section class="day-section ${day.is_today ? "today" : ""} ${day.is_yesterday ? "yesterday" : ""}" id="day-${day.date}">
+          <div class="day-head">
+            <div class="day-title-wrap">
+              <h2 class="day-title">${esc(day.label)}</h2>
+              ${tag}
+              ${resetBadge}
+            </div>
+            <div class="day-stats">
+              <span class="badge b-green">✓ ${bookedN} booked</span>
+              ${missN > 0 ? `<span class="badge b-red">! ${missN} missing</span>` : ""}
+              <button class="btn btn-sm" onclick="copyText('Paige, fill the open slots on ${day.label} (${day.date}) and show me the plan', 'Copied Paige prompt!')">📋 Ask Paige</button>
+            </div>
+          </div>
+
+          <div class="lf-strip ${lfMeta.stripCls}" onclick="openModal('${lfMid}')" role="button" tabindex="0">
+            <div class="lf-thumb-box">
+              ${lfImg ? `<img src="${lfImg}" alt="" loading="lazy" />` : `<div class="lf-placeholder"><span style="font-size:22px;">🎬</span><span>Pick Long-Form</span></div>`}
+              ${lf.reel ? `<span class="lf-num">#${esc(lf.reel)}</span>` : ""}
+              <span class="lf-aspect-tag">16:9 LONG</span>
+            </div>
+            <div class="lf-info">
+              <div class="lf-kicker">🎬 Long-Form Release (YouTube + Facebook)</div>
+              <div class="lf-name">${esc(lfDisp)}</div>
+              <div class="lf-plats">
+                <span class="lf-plat-chip yt ${lfMeta.ytCls}"><span class="picon">▶</span><span>YouTube: ${esc(lfMeta.ytTxt)}</span></span>
+                <span class="lf-plat-chip fb ${lfMeta.fbCls}"><span class="picon">f</span><span>Facebook: ${esc(lfMeta.fbTxt)}</span></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="matrix-scroll">
+            <div class="cgrid">
+              ${leftColHtml}
+              ${colsHtml}
+            </div>
+          </div>
+        </section>`;
     }
 
     function renderCalendarTab(d) {
+      STATE.modalItems = {};
       const allDays = d.days || [];
       const visible = allDays.filter(x => STATE.showYesterday ? true : !x.is_yesterday).slice(0, STATE.span + (STATE.showYesterday ? 1 : 0));
       const metricDays = visible.filter(x => !x.is_yesterday);
@@ -354,74 +833,19 @@
         if (day.counts.yt_shorts < 4) lightYt.push(day.label);
       });
 
-      const rows = visible.map(day => {
-        const b = lfBadge(day.long_form);
-        const isOpen = !!STATE.expanded[day.date];
-        const tag = day.is_today ? "TODAY" : (day.is_tomorrow ? "TOMORROW" : (day.is_yesterday ? "YESTERDAY" : (day.weekday === 4 ? "1-HR SLOT" : "")));
-        const igRegPosts = day.posts.filter(p => p.platform === "instagram" && !p.trial);
-        const igTriPosts = day.posts.filter(p => p.platform === "instagram" && p.trial);
-        const igIds = igRegPosts.map(p => (p.asset || p.title.split(" ")[0] || "")).filter(Boolean).slice(0, 2).join(", ") || "full";
-        const triSub = igTriPosts[0] ? `${igTriPosts[0].asset || ""} ${igTriPosts[0].time || ""}`.trim() : "not scheduled";
-        const lfDisp = day.long_form.reel ? `#${day.long_form.reel} ${day.long_form.name}` : day.long_form.name;
-
-        const postsHtml = day.posts.length ? day.posts.map(p => {
-          const pcls = p.platform === "instagram" && p.trial ? "plat-igtrial" : `plat-${p.platform}`;
-          const plbl = p.platform === "instagram" ? (p.trial ? "IG Trial" : "IG Feed") : p.platform;
-          const scls = p.state === "Published" ? "b-green" : "b-sky";
-          return `
-            <div class="post-item">
-              <div class="ptime">${esc(STATE.tzMode === "ph" ? toPH(p.time) : (p.time ? p.time + " Lisbon" : "TBD"))}${STATE.tzMode === "both" && p.time ? `<span class="ph">${esc(toPH(p.time))}</span>` : ""}</div>
-              <div><span class="plat ${pcls}">${esc(plbl)}</span></div>
-              <div>
-                <div class="ptitle">${esc(p.title)}</div>
-                ${p.caption ? `<div class="pcap">${esc(p.caption)}</div>` : ""}
-              </div>
-              <div><span class="badge ${scls}">${esc(p.state)}</span></div>
-            </div>`;
-        }).join("") : `<div class="empty">No posts scheduled yet for ${esc(day.label)}.</div>`;
-
-        return `
-          <div class="day-card ${day.is_today ? "today" : ""} ${day.is_yesterday ? "yesterday" : ""} ${isOpen ? "open" : ""}">
-            <div class="row" onclick="toggleDay('${day.date}')">
-              <div class="col-day">
-                <div>
-                  <div class="dname">${esc(day.label)}</div>
-                  ${tag ? `<div class="dsub ${day.is_yesterday ? "yest" : ""}">${tag}</div>` : ""}
-                </div>
-                <div class="dexpand">${isOpen ? "▲ Hide" : `▼ ${day.counts.total} posts`}</div>
-              </div>
-              <div class="col-lf">
-                ${day.long_form.thumb ? `<img class="thumb" src="${day.long_form.thumb}" alt="" />` : ""}
-                <div class="lf-meta">
-                  <div class="lf-title">${esc(lfDisp)}</div>
-                  <div class="lf-row2">
-                    <span class="badge ${b.cls}">${b.txt}</span>
-                    <span class="lf-sub">${b.sub}</span>
-                  </div>
-                </div>
-              </div>
-              <div>${statPill(day.counts.ig_feed, 2, "not scheduled", igIds, `need +${2 - day.counts.ig_feed}`, true)}</div>
-              <div>${statPill(day.counts.ig_trial, 1, "not scheduled", triSub, "booked", true)}</div>
-              <div>${statPill(day.counts.yt_shorts, 4, "not scheduled", "booked", `need +${4 - day.counts.yt_shorts}`, false)}</div>
-              <div>${statPill(day.counts.fb_reels, 4, "not scheduled", "booked", `need +${4 - day.counts.fb_reels}`, false)}</div>
-              <div>${statPill(day.counts.tiktok, 1, "signed out", "booked", "booked", true)}</div>
-            </div>
-            <div class="day-detail">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
-                <strong style="font-size:13px;color:#cbd5e1;">${esc(day.label)} · Full Schedule (${day.posts.length} items)</strong>
-                <button class="btn btn-sm" onclick="event.stopPropagation();copyText('Paige, fill the open slots on ${day.label} (${day.date}) and show me the plan', 'Copied Paige prompt!')">📋 Copy Paige prompt</button>
-              </div>
-              <div class="post-list">${postsHtml}</div>
-            </div>
-          </div>`;
+      const jumpHtml = visible.map(day => {
+        const b = day.counts.booked_cells != null ? day.counts.booked_cells : day.counts.total;
+        const m = day.counts.missing_cells != null ? day.counts.missing_cells : 0;
+        return `<a class="jump-pill ${day.is_today ? "today" : ""}" href="#day-${day.date}">${esc(day.label)} <span class="jc">✓${b}</span>${m ? `<span class="jm">!${m}</span>` : ""}</a>`;
       }).join("");
 
       return `
-        <div class="kpis">
-          <div class="kpi"><div class="klbl">Long-Forms (${metricDays.length}d)</div><div class="kval">${lfBooked} / ${metricDays.length}</div><div class="ksub">${metricDays.length - lfBooked} still not scheduled</div></div>
-          <div class="kpi"><div class="klbl">IG Regular Feed</div><div class="kval">${igFeed} / ${metricDays.length * 2}</div><div class="ksub">Target 2 reaction reels/day</div></div>
-          <div class="kpi"><div class="klbl">YT Shorts &amp; FB Reels</div><div class="kval">${ytShorts} YT · ${fbReels} FB</div><div class="ksub">IG Trials: ${igTrial} / ${metricDays.length} booked</div></div>
-          <div class="kpi"><div class="klbl">TikTok</div><div class="kval">${ttTotal} / ${metricDays.length}</div><div class="ksub">${ttTotal ? "Active" : "Signed out on Mac Studio"}</div></div>
+        <div class="summary-strip">
+          <div class="s-card"><span class="s-lbl">Long-Form</span><span class="s-val">${lfBooked}<small>/${metricDays.length}</small></span></div>
+          <div class="s-card"><span class="s-lbl">IG Feed</span><span class="s-val">${igFeed}<small>/${metricDays.length * 2}</small></span></div>
+          <div class="s-card"><span class="s-lbl">Facebook</span><span class="s-val">${fbReels}<small> reels</small></span></div>
+          <div class="s-card"><span class="s-lbl">TikTok</span><span class="s-val">${ttTotal}<small> booked</small></span></div>
+          <div class="s-card"><span class="s-lbl">YT Shorts</span><span class="s-val">${ytShorts}<small> shorts</small></span></div>
         </div>
 
         <div class="subbar">
@@ -431,23 +855,26 @@
             <button class="btn ${STATE.showYesterday ? "active" : ""}" onclick="toggleYesterday()">${STATE.showYesterday ? "✓ Yesterday" : "+ Yesterday"}</button>
           </div>
           <div class="legend">
-            <span class="leg leg-g">● Scheduled / Live</span>
-            <span class="leg leg-a">● Staged / Needs OK</span>
-            <span class="leg leg-r">● Not Scheduled</span>
+            <span class="leg leg-g">✓ Scheduled / Live</span>
+            <span class="leg leg-a">⏱ Staged / Needs OK</span>
+            <span class="leg leg-r">! Missing</span>
+            <span class="leg leg-p">IG Trial / Reset</span>
+            <span class="leg leg-m">Booked Other Day</span>
           </div>
         </div>
 
-        <div class="thead">
-          <div>Day</div><div>Long-Form (YT + FB)</div><div>IG Feed</div><div>IG Trial</div><div>YT Shorts</div><div>FB Reels</div><div>TikTok</div>
+        <div class="day-jump">${jumpHtml}</div>
+
+        <div class="days-stack">
+          ${visible.map(day => renderDaySection(d, day)).join("")}
         </div>
-        <div class="rows">${rows}</div>
 
         <div class="grid2">
           <div class="panel top-sky">
-            <div class="ptitle-h">Open / Not Scheduled Gaps (For Sean)</div>
+            <div class="ptitle-h">Open / Missing Slots (Next ${metricDays.length} Days)</div>
             <div class="pline"><strong>IG Regular Feed (under 2/day):</strong> ${esc(openIg.join(", ") || "All days full!")}</div>
             <div class="pline"><strong>YT Shorts (under 4/day):</strong> ${esc(lightYt.join(", ") || "All days 4+/day!")}</div>
-            <div class="pline"><strong>Tip:</strong> Click any day row above to inspect exact posts and times, then message Paige in <strong>Sean + Paige</strong> to book open slots.</div>
+            <div class="pline"><strong>Tip:</strong> Click any thumbnail tile above to inspect full caption, Lisbon &amp; PH time, and live platform link.</div>
           </div>
           <div class="panel top-amber">
             <div class="ptitle-h">Long-Forms Waiting to Schedule</div>
@@ -467,12 +894,16 @@
       const gateHtml = gate.length ? gate.map(g => {
         const cls = g.status === "passed" ? "b-green" : (g.status === "needs_fixes" ? "b-red" : "b-amber");
         const lbl = g.status === "passed" ? "PASSED TO ELDAR" : (g.status === "needs_fixes" ? "NEEDS FIXES" : "WAITING ON SEAN");
+        const img = getThumb(d, g.thumb_key);
         return `
           <div class="item-card">
-            <div>
-              <div style="margin-bottom:4px;"><span class="badge ${cls}">${lbl}</span> <span style="font-size:11px;color:var(--dim);margin-left:6px;">${esc(g.created_at)} UTC</span></div>
-              <h4>${esc(g.title)}</h4>
-              ${g.preview_text ? `<p>${esc(g.preview_text)}</p>` : ""}
+            <div class="item-card-left">
+              ${img ? `<img class="sg-thumb" src="${img}" alt="" />` : ""}
+              <div>
+                <div style="margin-bottom:4px;"><span class="badge ${cls}">${lbl}</span> <span style="font-size:11px;color:var(--dim);margin-left:6px;">${esc(g.created_at)} UTC</span></div>
+                <h4>${esc(g.title)}</h4>
+                ${g.preview_text ? `<p>${esc(g.preview_text)}</p>` : ""}
+              </div>
             </div>
             <button class="btn btn-sm" onclick="copyText('Eddie, status on ${esc(g.title).replace(/'/g, "")}', 'Copied!')">Copy</button>
           </div>`;
@@ -573,17 +1004,17 @@
       return `
         <div class="grid2" style="margin-top:0;">
           <div class="panel top-amber">
-            <div class="ptitle-h">🛡️ The 6 Unbreakable Brand Rules</div>
+            <div class="ptitle-h">🛡️ Unbreakable Brand Rules</div>
             <div class="rule-item"><strong>1. Regular Instagram Feed = Genuine People Reactions ONLY</strong><span>All solo playing, duets, jams, guest players, and healing reels go to <strong>Instagram Trial Reels ONLY</strong>, never regular IG feed.</span></div>
-            <div class="rule-item"><strong>2. YouTube Long-Form Posting Times (Lisbon)</strong><span>Healing / 1-Hour Meditation = <strong>15:00 Lisbon (23:00 PH)</strong>. Performance / Beatbox / Jam = <strong>17:00 Lisbon (01:00 PH)</strong>.</span></div>
-            <div class="rule-item"><strong>3. Curious Hooks &amp; Title Case (Zero Boring Titles)</strong><span>Never write literal or duration titles ("30 calm seconds", "I trumpet and sing"). Spark curiosity or feeling in Eldar's voice.</span></div>
-            <div class="rule-item"><strong>4. System Handles Hz Automatically</strong><span>Do not guess or rewrite musical frequencies (65/69/73 Hz). Our system verifies Hz automatically.</span></div>
-            <div class="rule-item"><strong>5. Buyer-Gift Tutorial Playlist Stays Unlisted</strong><span>Never set unlisted buyer-gift playlists or private drafts to public without Eldar's explicit tap.</span></div>
+            <div class="rule-item"><strong>2. 4-Platform Cross-Posting Rule</strong><span>2 Strong Moments/day go to ALL 4 platforms (IG Regular + FB Reels + TikTok + YT Shorts). Extra YT Shorts also cross-post to FB Reels (outside Meta Reset Dec 2–15).</span></div>
+            <div class="rule-item"><strong>3. YouTube Long-Form Posting Times (Lisbon)</strong><span>Healing / 1-Hour Meditation = <strong>15:00 Lisbon (23:00 PH)</strong>. Performance / Beatbox / Jam = <strong>17:00 Lisbon (01:00 PH)</strong>.</span></div>
+            <div class="rule-item"><strong>4. Curious Hooks &amp; Title Case (Zero Boring Titles)</strong><span>Never write literal or duration titles. Spark curiosity or feeling in Eldar's voice.</span></div>
+            <div class="rule-item"><strong>5. System Handles Hz Automatically</strong><span>Do not guess or rewrite musical frequencies (65/69/73 Hz). Our system verifies Hz automatically.</span></div>
             <div class="rule-item"><strong>6. Morning Readiness Deadline: 10:00 AM Lisbon / 18:00 PH</strong><span>Have daily schedule checks, Eddie pre-reviews, and your 3-line summary ready by 10:00 AM Lisbon (or prepare the night before on hospital shift days).</span></div>
           </div>
           <div class="panel top-sky">
             <div class="ptitle-h">🤖 Team Bot Directory (Who Owns What)</div>
-            <div class="rule-item"><strong>Paige (Sean + Paige)</strong><span>7-day calendar, captions, titles, comments, scheduling YT / FB / IG / TikTok. Say <code>"update calendar"</code> anytime.</span></div>
+            <div class="rule-item"><strong>Paige (Sean + Paige)</strong><span>Visual calendar, captions, titles, comments, scheduling YT / FB / IG / TikTok. Say <code>"update calendar"</code> anytime.</span></div>
             <div class="rule-item"><strong>Eddie (Sean + Eddie)</strong><span>DaVinci editing, cuts, hooks, re-edits. New previews come to Sean first with <strong>Pass to Eldar / Needs Fixes</strong> buttons.</span></div>
             <div class="rule-item"><strong>Trudy (Sean + Trudy)</strong><span>Trends, viral formats, text hook tests, filming ideas.</span></div>
             <div class="rule-item"><strong>Annie (Sean + Annie)</strong><span>Analytics, views, retention, IG/FB diagnostics, and Friday meeting numbers.</span></div>
@@ -615,11 +1046,11 @@
             <div class="logo">🍓</div>
             <div>
               <h1>LSM CONTENT HUB</h1>
-              <div class="sub">Live shared view for Eldar &amp; Sean · Auto-updates every 3 min when schedules change</div>
+              <div class="sub">Visual Thumbnail Calendar · Rows = Platforms, Columns = Videos · Auto-syncs every 3 min</div>
             </div>
           </div>
           <div class="controls">
-            <span class="live-pill"><span class="dot"></span>Synced ${esc(syncAge)}</span>
+            <span class="live-pill"><span class="dot-live"></span>Synced ${esc(syncAge)}</span>
             <button class="btn ${STATE.tzMode === "lisbon" ? "active" : ""}" onclick="setTz('lisbon')">Lisbon</button>
             <button class="btn ${STATE.tzMode === "both" ? "active" : ""}" onclick="setTz('both')">Lisbon + PH</button>
             <button class="btn ${STATE.tzMode === "ph" ? "active" : ""}" onclick="setTz('ph')">PH (+8h)</button>
@@ -644,7 +1075,6 @@
     function toggleYesterday() { STATE.showYesterday = !STATE.showYesterday; render(); }
     function setTz(m) { STATE.tzMode = m; render(); }
     function setActionFilter(b) { STATE.actionFilter = b; render(); }
-    function toggleDay(day) { STATE.expanded[day] = !STATE.expanded[day]; render(); }
 
     loadData(false);
     setInterval(() => loadData(false), 60000);
