@@ -2,6 +2,12 @@
   "functions": {
     "api/youtube-analytics.js": {
       "maxDuration": 60
+    },
+    "api/hub.js": {
+      "maxDuration": 15
     }
-  }
+  },
+  "rewrites": [
+    { "source": "/hub", "destination": "/hub.html" }
+  ]
 }

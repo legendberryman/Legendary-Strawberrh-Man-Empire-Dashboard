@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>LSM Content Hub · Live Calendar &amp; Queue</title>
+  <style>
+    :root {
+      --bg: #080f1d;
+      --card: #111b2f;
+      --card-2: #16233d;
+      --border: #233354;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --sky: #38bdf8;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --green-bd: rgba(16, 185, 129, 0.48);
+      --green-tx: #6ee7b7;
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-bd: rgba(245, 158, 11, 0.5);
+      --amber-tx: #fcd34d;
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --red-bd: rgba(239, 68, 68, 0.5);
+      --red-tx: #fca5a5;
+      --purple: #a855f7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", sans-serif;
+      min-height: 100vh;
+      padding: 18px 16px 48px;
+      line-height: 1.45;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+
+    /* Top bar */
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #f97316, #ec4899);
+      display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800;
+      box-shadow: 0 4px 16px rgba(249,115,22,.28);
+    }
+    .brand h1 { font-size: 21px; font-weight: 800; letter-spacing: -0.3px; }
+    .brand .sub { font-size: 12px; color: var(--muted); }
+
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .live-pill {
+      display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600;
+      padding: 6px 11px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); color: var(--muted);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dot.stale { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+
+    .btn {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer;
+      transition: all .15s ease;
+    }
+    .btn:hover { border-color: var(--sky); background: var(--card-2); }
+    .btn.active { background: rgba(56,189,248,.16); border-color: var(--sky); color: #7dd3fc; }
+    .btn-sm { padding: 4px 9px; font-size: 11px; border-radius: 7px; }
+
+    /* Tabs */
+    .tabs {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px;
+    }
+    .tab {
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      padding: 9px 15px; border-radius: 11px; font-size: 13px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 7px; transition: all .15s;
+    }
+    .tab:hover { color: var(--text); border-color: #38507d; }
+    .tab.active { background: rgba(56,189,248,.15); border-color: var(--sky); color: #ffffff; }
+    .tbadge {
+      font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 999px;
+      background: rgba(148,163,184,.18); color: var(--text);
+    }
+    .tab.active .tbadge { background: var(--sky); color: #082f49; }
+    .tbadge.warn { background: var(--amber-bg); color: var(--amber-tx); border: 1px solid var(--amber-bd); }
+
+    /* KPI Grid */
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; margin-bottom: 16px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px; }
+    .klbl { font-size: 11px; font-weight: 700; letter-spacing: .6px; color: var(--muted); text-transform: uppercase; }
+    .kval { font-size: 25px; font-weight: 800; color: #fff; margin-top: 3px; }
+    .ksub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* Toolbar row */
+    .subbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      margin-bottom: 12px;
+    }
+    .seg { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .legend { display: flex; gap: 8px; flex-wrap: wrap; }
+    .leg { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; border: 1px solid; }
+    .leg-g { background: var(--green-bg); border-color: var(--green-bd); color: var(--green-tx); }
+    .leg-a { background: var(--amber-bg); border-color: var(--amber-bd); color: var(--amber-tx); }
+    .leg-r { background: var(--red-bg); border-color: var(--red-bd); color: var(--red-tx); }
+
+    /* Calendar Grid */
+    .thead {
+      display: grid; grid-template-columns: 112px 1fr 94px 94px 86px 86px 82px; gap: 8px;
+      padding: 0 14px 8px; font-size: 11px; font-weight: 700; letter-spacing: .5px; color: var(--muted); text-transform: uppercase;
+    }
+    .thead > div:nth-child(n+3) { text-align: center; }
+
+    .rows { display: flex; flex-direction: column; gap: 8px; }
+    .day-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 13px; overflow: hidden;
+      transition: border-color .15s;
+    }
+    .day-card:hover { border-color: #3b5383; }
+    .day-card.today { border-color: var(--sky); box-shadow: 0 0 0 1px rgba(56,189,248,.3); }
+    .day-card.yesterday { opacity: .84; }
+
+    .row {
+      display: grid; grid-template-columns: 112px 1fr 94px 94px 86px 86px 82px; gap: 8px; align-items: center;
+      padding: 11px 14px; cursor: pointer;
+    }
+    .dname { font-size: 15px; font-weight: 800; color: #fff; }
+    .dsub { font-size: 11px; font-weight: 700; color: var(--sky); margin-top: 2px; }
+    .dsub.yest { color: var(--muted); }
+    .dexpand { font-size: 11px; color: var(--dim); margin-top: 3px; }
+
+    .col-lf { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .thumb { width: 72px; height: 42px; object-fit: cover; border-radius: 7px; border: 1px solid #334155; flex-shrink: 0; }
+    .lf-meta { min-width: 0; }
+    .lf-title { font-size: 14px; font-weight: 700; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lf-row2 { display: flex; align-items: center; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
+
+    .badge { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 5px; letter-spacing: .3px; border: 1px solid transparent; display: inline-block; }
+    .b-green { background: var(--green-bg); color: var(--green-tx); border-color: var(--green-bd); }
+    .b-amber { background: var(--amber-bg); color: var(--amber-tx); border-color: var(--amber-bd); }
+    .b-red { background: var(--red-bg); color: var(--red-tx); border-color: var(--red-bd); }
+    .b-sky { background: rgba(56,189,248,.16); color: #7dd3fc; border-color: rgba(56,189,248,.45); }
+    .b-purple { background: rgba(168,85,247,.18); color: #d8b4fe; border-color: rgba(168,85,247,.45); }
+    .lf-sub { font-size: 11px; color: var(--muted); }
+
+    .pill { border-radius: 9px; padding: 6px 5px; text-align: center; border: 1px solid; }
+    .p-green { background: var(--green-bg); border-color: var(--green-bd); }
+    .p-green .pval { color: var(--green-tx); }
+    .p-amber { background: var(--amber-bg); border-color: var(--amber-bd); }
+    .p-amber .pval { color: var(--amber-tx); }
+    .p-red { background: var(--red-bg); border-color: var(--red-bd); }
+    .p-red .pval { color: var(--red-tx); }
+    .pval { font-size: 14px; font-weight: 800; line-height: 1.1; }
+    .psub { font-size: 10px; color: #cbd5e1; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Expanded day details */
+    .day-detail {
+      display: none; border-top: 1px solid var(--border); background: #0d1628; padding: 12px 14px;
+    }
+    .day-card.open .day-detail { display: block; }
+    .post-list { display: flex; flex-direction: column; gap: 7px; }
+    .post-item {
+      display: grid; grid-template-columns: 118px 98px 1fr auto; gap: 10px; align-items: center;
+      background: var(--card); border: 1px solid var(--border); border-radius: 9px; padding: 8px 11px; font-size: 13px;
+    }
+    .ptime { font-weight: 700; color: #e2e8f0; font-size: 12px; }
+    .ptime .ph { display: block; font-size: 11px; color: var(--muted); font-weight: 500; }
+    .ptitle { font-weight: 700; color: #fff; }
+    .pcap { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .plat { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px; text-align: center; text-transform: uppercase; }
+    .plat-youtube { background: rgba(239,68,68,.18); color: #fca5a5; }
+    .plat-facebook { background: rgba(59,130,246,.20); color: #93c5fd; }
+    .plat-instagram { background: rgba(236,72,153,.20); color: #f9a8d4; }
+    .plat-igtrial { background: rgba(168,85,247,.22); color: #d8b4fe; }
+    .plat-tiktok { background: rgba(20,184,166,.20); color: #5eead4; }
+
+    /* Two column panels */
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 15px 16px; }
+    .panel.top-sky { border-top: 3px solid var(--sky); }
+    .panel.top-amber { border-top: 3px solid var(--amber); }
+    .panel.top-green { border-top: 3px solid var(--green); }
+    .panel.top-purple { border-top: 3px solid var(--purple); }
+    .ptitle-h { font-size: 12px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: #7dd3fc; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .panel.top-amber .ptitle-h { color: var(--amber-tx); }
+    .panel.top-green .ptitle-h { color: var(--green-tx); }
+    .panel.top-purple .ptitle-h { color: #d8b4fe; }
+    .pline { font-size: 13px; color: #e2e8f0; margin-bottom: 7px; }
+    .pline strong { color: #fff; }
+
+    /* Cards list (reviews, queue, music) */
+    .list-stack { display: flex; flex-direction: column; gap: 9px; }
+    .item-card {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+    }
+    .item-card h4 { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 3px; }
+    .item-card p { font-size: 12px; color: var(--muted); }
+
+    .rule-item {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; margin-bottom: 8px;
+    }
+    .rule-item strong { color: #fff; font-size: 13px; display: block; margin-bottom: 2px; }
+    .rule-item span { color: var(--muted); font-size: 12px; }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #0f172a; border: 1px solid var(--sky);
+      color: #fff; padding: 10px 15px; border-radius: 10px; font-size: 13px; font-weight: 700;
+      box-shadow: 0 10px 30px rgba(0,0,0,.45); opacity: 0; pointer-events: none; transition: opacity .2s;
+    }
+    .toast.show { opacity: 1; }
+
+    .empty { color: var(--muted); font-size: 13px; padding: 18px; text-align: center; background: var(--card); border: 1px dashed var(--border); border-radius: 11px; }
+    .error-box { max-width: 540px; margin: 60px auto; background: var(--card); border: 1px solid var(--red-bd); border-radius: 14px; padding: 24px; text-align: center; }
+
+    @media (max-width: 900px) {
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+      .thead { display: none; }
+      .row { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .col-day { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; }
+      .col-lf { grid-column: 1 / -1; }
+      .grid2 { grid-template-columns: 1fr; }
+      .post-item { grid-template-columns: 1fr; gap: 5px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="app">
+    <div class="empty">Loading live LSM Content Hub...</div>
+  </div>
+  <div class="toast" id="toast">Copied!</div>
+
+  <script>
+    const STATE = {
+      data: null,
+      tab: "calendar",
+      span: 7,
+      showYesterday: false,
+      tzMode: "both", // "lisbon" | "both" | "ph"
+      expanded: {},
+      actionFilter: "all",
+      gistId: new URLSearchParams(location.search).get("g") || localStorage.getItem("lsm_hub_g") || "",
+    };
+
+    if (STATE.gistId) {
+      localStorage.setItem("lsm_hub_g", STATE.gistId);
+    }
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2000);
+    }
+
+    function copyText(txt, label) {
+      navigator.clipboard?.writeText(txt).then(() => showToast(label || "Copied to clipboard"));
+    }
+
+    function toPH(hm) {
+      if (!hm || !hm.includes(":")) return "";
+      const [h, m] = hm.split(":").map(Number);
+      const nh = (h + 8) % 24;
+      const next = h + 8 >= 24 ? " (+1d)" : "";
+      return `${String(nh).padStart(2, "0")}:${String(m).padStart(2, "0")} PH${next}`;
+    }
+
+    function fmtTime(hm) {
+      if (!hm) return "TBD";
+      if (STATE.tzMode === "lisbon") return `${hm} Lisbon`;
+      if (STATE.tzMode === "ph") return toPH(hm);
+      return `${hm} Lis · ${toPH(hm)}`;
+    }
+
+    function relAgo(iso) {
+      if (!iso) return "just now";
+      const diff = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
+      if (diff < 60) return `${diff}s ago`;
+      if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+      return `${Math.floor(diff / 3600)}h ago`;
+    }
+
+    async function loadData(manual = false) {
+      if (!STATE.gistId) {
+        document.getElementById("app").innerHTML = `
+          <div class="error-box">
+            <h2 style="margin-bottom:8px;">Private LSM Content Hub</h2>
+            <p style="color:var(--muted);font-size:14px;">Open this hub using the pinned link in <strong>Sean + Paige</strong> or <strong>Sean + Carl</strong> on Telegram.</p>
+          </div>`;
+        return;
+      }
+      try {
+        const res = await fetch(`/api/hub?g=${encodeURIComponent(STATE.gistId)}&_=${Date.now()}`, { cache: "no-store" });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || `HTTP ${res.status}`);
+        STATE.data = json;
+        render();
+        if (manual) showToast("Refreshed with latest live schedule");
+      } catch (err) {
+        if (!STATE.data) {
+          document.getElementById("app").innerHTML = `
+            <div class="error-box">
+              <h2 style="margin-bottom:8px;">Could not load live hub</h2>
+              <p style="color:var(--muted);font-size:14px;margin-bottom:14px;">${esc(err.message)}</p>
+              <button class="btn" onclick="loadData(true)">Try again</button>
+            </div>`;
+        } else if (manual) {
+          showToast("Refresh failed: " + err.message);
+        }
+      }
+    }
+
+    function lfBadge(lf) {
+      const st = (lf.status || "open").toLowerCase();
+      if (lf.booked) return { cls: "b-green", txt: "SCHEDULED", sub: "YT + FB booked" };
+      if (["staging", "staged_private", "ready"].includes(st)) return { cls: "b-amber", txt: "STAGED / PRIVATE", sub: "Waiting final OK" };
+      if (st === "editing") return { cls: "b-amber", txt: "EDITING", sub: "Eddie working" };
+      if (st === "needs_yes") return { cls: "b-amber", txt: "NEEDS OK", sub: "Ready for approval" };
+      return { cls: "b-red", txt: "NOT SCHEDULED", sub: "Pick needed" };
+    }
+
+    function statPill(n, target, zeroTxt, okTxt, lowTxt, showFrac) {
+      const cls = n >= target ? "p-green" : (n > 0 ? "p-amber" : "p-red");
+      const sub = n >= target ? okTxt : (n > 0 ? lowTxt : zeroTxt);
+      const val = showFrac ? `${n} / ${target}` : String(n);
+      return `<div class="pill ${cls}"><div class="pval">${val}</div><div class="psub">${esc(sub)}</div></div>`;
+    }
+
+    function renderCalendarTab(d) {
+      const allDays = d.days || [];
+      const visible = allDays.filter(x => STATE.showYesterday ? true : !x.is_yesterday).slice(0, STATE.span + (STATE.showYesterday ? 1 : 0));
+      const metricDays = visible.filter(x => !x.is_yesterday);
+
+      let lfBooked = 0, igFeed = 0, igTrial = 0, ytShorts = 0, fbReels = 0, ttTotal = 0;
+      const openIg = [], lightYt = [], unbookedLf = [];
+      metricDays.forEach(day => {
+        if (day.long_form.booked) lfBooked++; else unbookedLf.push(day.long_form.reel ? `${day.label} (#${day.long_form.reel})` : day.label);
+        igFeed += day.counts.ig_feed;
+        igTrial += day.counts.ig_trial;
+        ytShorts += day.counts.yt_shorts;
+        fbReels += day.counts.fb_reels;
+        ttTotal += day.counts.tiktok;
+        if (day.counts.ig_feed < 2) openIg.push(day.label);
+        if (day.counts.yt_shorts < 4) lightYt.push(day.label);
+      });
+
+      const rows = visible.map(day => {
+        const b = lfBadge(day.long_form);
+        const isOpen = !!STATE.expanded[day.date];
+        const tag = day.is_today ? "TODAY" : (day.is_tomorrow ? "TOMORROW" : (day.is_yesterday ? "YESTERDAY" : (day.weekday === 4 ? "1-HR SLOT" : "")));
+        const igRegPosts = day.posts.filter(p => p.platform === "instagram" && !p.trial);
+        const igTriPosts = day.posts.filter(p => p.platform === "instagram" && p.trial);
+        const igIds = igRegPosts.map(p => (p.asset || p.title.split(" ")[0] || "")).filter(Boolean).slice(0, 2).join(", ") || "full";
+        const triSub = igTriPosts[0] ? `${igTriPosts[0].asset || ""} ${igTriPosts[0].time || ""}`.trim() : "not scheduled";
+        const lfDisp = day.long_form.reel ? `#${day.long_form.reel} ${day.long_form.name}` : day.long_form.name;
+
+        const postsHtml = day.posts.length ? day.posts.map(p => {
+          const pcls = p.platform === "instagram" && p.trial ? "plat-igtrial" : `plat-${p.platform}`;
+          const plbl = p.platform === "instagram" ? (p.trial ? "IG Trial" : "IG Feed") : p.platform;
+          const scls = p.state === "Published" ? "b-green" : "b-sky";
+          return `
+            <div class="post-item">
+              <div class="ptime">${esc(STATE.tzMode === "ph" ? toPH(p.time) : (p.time ? p.time + " Lisbon" : "TBD"))}${STATE.tzMode === "both" && p.time ? `<span class="ph">${esc(toPH(p.time))}</span>` : ""}</div>
+              <div><span class="plat ${pcls}">${esc(plbl)}</span></div>
+              <div>
+                <div class="ptitle">${esc(p.title)}</div>
+                ${p.caption ? `<div class="pcap">${esc(p.caption)}</div>` : ""}
+              </div>
+              <div><span class="badge ${scls}">${esc(p.state)}</span></div>
+            </div>`;
+        }).join("") : `<div class="empty">No posts scheduled yet for ${esc(day.label)}.</div>`;
+
+        return `
+          <div class="day-card ${day.is_today ? "today" : ""} ${day.is_yesterday ? "yesterday" : ""} ${isOpen ? "open" : ""}">
+            <div class="row" onclick="toggleDay('${day.date}')">
+              <div class="col-day">
+                <div>
+                  <div class="dname">${esc(day.label)}</div>
+                  ${tag ? `<div class="dsub ${day.is_yesterday ? "yest" : ""}">${tag}</div>` : ""}
+                </div>
+                <div class="dexpand">${isOpen ? "▲ Hide" : `▼ ${day.counts.total} posts`}</div>
+              </div>
+              <div class="col-lf">
+                ${day.long_form.thumb ? `<img class="thumb" src="${day.long_form.thumb}" alt="" />` : ""}
+                <div class="lf-meta">
+                  <div class="lf-title">${esc(lfDisp)}</div>
+                  <div class="lf-row2">
+                    <span class="badge ${b.cls}">${b.txt}</span>
+                    <span class="lf-sub">${b.sub}</span>
+                  </div>
+                </div>
+              </div>
+              <div>${statPill(day.counts.ig_feed, 2, "not scheduled", igIds, `need +${2 - day.counts.ig_feed}`, true)}</div>
+              <div>${statPill(day.counts.ig_trial, 1, "not scheduled", triSub, "booked", true)}</div>
+              <div>${statPill(day.counts.yt_shorts, 4, "not scheduled", "booked", `need +${4 - day.counts.yt_shorts}`, false)}</div>
+              <div>${statPill(day.counts.fb_reels, 4, "not scheduled", "booked", `need +${4 - day.counts.fb_reels}`, false)}</div>
+              <div>${statPill(day.counts.tiktok, 1, "signed out", "booked", "booked", true)}</div>
+            </div>
+            <div class="day-detail">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+                <strong style="font-size:13px;color:#cbd5e1;">${esc(day.label)} · Full Schedule (${day.posts.length} items)</strong>
+                <button class="btn btn-sm" onclick="event.stopPropagation();copyText('Paige, fill the open slots on ${day.label} (${day.date}) and show me the plan', 'Copied Paige prompt!')">📋 Copy Paige prompt</button>
+              </div>
+              <div class="post-list">${postsHtml}</div>
+            </div>
+          </div>`;
+      }).join("");
+
+      return `
+        <div class="kpis">
+          <div class="kpi"><div class="klbl">Long-Forms (${metricDays.length}d)</div><div class="kval">${lfBooked} / ${metricDays.length}</div><div class="ksub">${metricDays.length - lfBooked} still not scheduled</div></div>
+          <div class="kpi"><div class="klbl">IG Regular Feed</div><div class="kval">${igFeed} / ${metricDays.length * 2}</div><div class="ksub">Target 2 reaction reels/day</div></div>
+          <div class="kpi"><div class="klbl">YT Shorts &amp; FB Reels</div><div class="kval">${ytShorts} YT · ${fbReels} FB</div><div class="ksub">IG Trials: ${igTrial} / ${metricDays.length} booked</div></div>
+          <div class="kpi"><div class="klbl">TikTok</div><div class="kval">${ttTotal} / ${metricDays.length}</div><div class="ksub">${ttTotal ? "Active" : "Signed out on Mac Studio"}</div></div>
+        </div>
+
+        <div class="subbar">
+          <div class="seg">
+            <button class="btn ${STATE.span === 7 ? "active" : ""}" onclick="setSpan(7)">Next 7 Days</button>
+            <button class="btn ${STATE.span === 14 ? "active" : ""}" onclick="setSpan(14)">Next 14 Days</button>
+            <button class="btn ${STATE.showYesterday ? "active" : ""}" onclick="toggleYesterday()">${STATE.showYesterday ? "✓ Yesterday" : "+ Yesterday"}</button>
+          </div>
+          <div class="legend">
+            <span class="leg leg-g">● Scheduled / Live</span>
+            <span class="leg leg-a">● Staged / Needs OK</span>
+            <span class="leg leg-r">● Not Scheduled</span>
+          </div>
+        </div>
+
+        <div class="thead">
+          <div>Day</div><div>Long-Form (YT + FB)</div><div>IG Feed</div><div>IG Trial</div><div>YT Shorts</div><div>FB Reels</div><div>TikTok</div>
+        </div>
+        <div class="rows">${rows}</div>
+
+        <div class="grid2">
+          <div class="panel top-sky">
+            <div class="ptitle-h">Open / Not Scheduled Gaps (For Sean)</div>
+            <div class="pline"><strong>IG Regular Feed (under 2/day):</strong> ${esc(openIg.join(", ") || "All days full!")}</div>
+            <div class="pline"><strong>YT Shorts (under 4/day):</strong> ${esc(lightYt.join(", ") || "All days 4+/day!")}</div>
+            <div class="pline"><strong>Tip:</strong> Click any day row above to inspect exact posts and times, then message Paige in <strong>Sean + Paige</strong> to book open slots.</div>
+          </div>
+          <div class="panel top-amber">
+            <div class="ptitle-h">Long-Forms Waiting to Schedule</div>
+            <div class="pline"><strong>Not yet booked:</strong> ${esc(unbookedLf.join(", ") || "All days booked!")}</div>
+            <div class="pline"><strong>Posting times:</strong> Healing / 1-Hour = <strong>15:00 Lisbon (23:00 PH)</strong> · Performance / Jam = <strong>17:00 Lisbon (01:00 PH)</strong>.</div>
+            <div class="pline"><strong>IG Rule:</strong> Playing reels = <strong>IG Trial only</strong>; Regular IG Feed = <strong>genuine people reactions only</strong>.</div>
+          </div>
+        </div>`;
+    }
+
+    function renderReviewsTab(d) {
+      const gate = d.sean_gate || [];
+      const actions = d.pending_actions || [];
+      const bots = ["all", ...Array.from(new Set(actions.map(a => a.bot)))];
+      const filtered = STATE.actionFilter === "all" ? actions : actions.filter(a => a.bot === STATE.actionFilter);
+
+      const gateHtml = gate.length ? gate.map(g => {
+        const cls = g.status === "passed" ? "b-green" : (g.status === "needs_fixes" ? "b-red" : "b-amber");
+        const lbl = g.status === "passed" ? "PASSED TO ELDAR" : (g.status === "needs_fixes" ? "NEEDS FIXES" : "WAITING ON SEAN");
+        return `
+          <div class="item-card">
+            <div>
+              <div style="margin-bottom:4px;"><span class="badge ${cls}">${lbl}</span> <span style="font-size:11px;color:var(--dim);margin-left:6px;">${esc(g.created_at)} UTC</span></div>
+              <h4>${esc(g.title)}</h4>
+              ${g.preview_text ? `<p>${esc(g.preview_text)}</p>` : ""}
+            </div>
+            <button class="btn btn-sm" onclick="copyText('Eddie, status on ${esc(g.title).replace(/'/g, "")}', 'Copied!')">Copy</button>
+          </div>`;
+      }).join("") : `<div class="empty">No previews waiting in Sean's first-check gate right now.</div>`;
+
+      const actHtml = filtered.length ? filtered.map(a => `
+        <div class="item-card">
+          <div>
+            <div style="margin-bottom:4px;"><span class="badge b-sky">${esc(a.bot)}</span> <span class="badge b-purple">${esc(a.category)}</span></div>
+            <h4>${esc(a.title)}</h4>
+            <p style="color:#e2e8f0;margin-bottom:3px;">${esc(a.question)}</p>
+            ${a.context ? `<p>${esc(a.context)}</p>` : ""}
+          </div>
+          <button class="btn btn-sm" onclick="copyText('${esc(a.bot)}, show me ${esc(a.title).replace(/'/g, "")}', 'Copied!')">Ask bot</button>
+        </div>`).join("") : `<div class="empty">No pending content decisions right now!</div>`;
+
+      return `
+        <div class="grid2" style="margin-top:0;">
+          <div class="panel top-amber">
+            <div class="ptitle-h"><span>👀 Sean First-Check Preview Gate</span><span class="badge b-amber">${gate.filter(g => g.status === "awaiting_sean").length} waiting</span></div>
+            <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Every new Eddie preview lands in <strong>Sean + Eddie</strong> first. Check visuals, pacing, cuts, and title (system handles Hz), then tap <strong>Pass to Eldar</strong> or <strong>Needs Fixes</strong>.</p>
+            <div class="list-stack">${gateHtml}</div>
+          </div>
+          <div class="panel top-sky">
+            <div class="ptitle-h"><span>📥 Open Content Cards (${filtered.length})</span></div>
+            <div class="seg" style="margin-bottom:10px;">
+              ${bots.map(b => `<button class="btn btn-sm ${STATE.actionFilter === b ? "active" : ""}" onclick="setActionFilter('${esc(b)}')">${esc(b === "all" ? "All Bots" : b)}</button>`).join("")}
+            </div>
+            <div class="list-stack">${actHtml}</div>
+          </div>
+        </div>`;
+    }
+
+    function renderQueueTab(d) {
+      const ep = d.eddie_pipeline || { working: [], queue: [], open_count: 0 };
+      const cb = d.content_bank || {};
+      const workHtml = ep.working.length ? ep.working.map(w => `
+        <div class="item-card">
+          <div>
+            <div style="margin-bottom:4px;"><span class="badge b-green">● EDITING NOW</span> <span style="font-size:11px;color:var(--dim);margin-left:6px;">since ${esc(w.since)} UTC</span></div>
+            <h4>${esc(w.title)}</h4>
+          </div>
+        </div>`).join("") : `<div class="empty">No active edit slot right this second (queue picks up automatically).</div>`;
+
+      const qHtml = ep.queue.length ? ep.queue.map((q, i) => `
+        <div class="item-card">
+          <div>
+            <div style="margin-bottom:3px;"><span class="badge b-sky">#${i + 1} IN QUEUE</span>${q.priority ? ` <span style="font-size:11px;color:var(--muted);margin-left:5px;">prio ${q.priority}</span>` : ""}</div>
+            <h4>${esc(q.title)}</h4>
+          </div>
+          <button class="btn btn-sm" onclick="copyText('Eddie, prioritize: ${esc(q.title).replace(/'/g, "")}', 'Copied!')">Prioritize</button>
+        </div>`).join("") : `<div class="empty">Eddie's edit queue is clear!</div>`;
+
+      return `
+        <div class="kpis">
+          <div class="kpi"><div class="klbl">Editing Right Now</div><div class="kval">${ep.working.length}</div><div class="ksub">Live DaVinci / render slots</div></div>
+          <div class="kpi"><div class="klbl">Open Edit Queue</div><div class="kval">${ep.open_count}</div><div class="ksub">Prioritized edits waiting</div></div>
+          <div class="kpi"><div class="klbl">Booked Allocations</div><div class="kval">${cb.booked_allocations || 0}</div><div class="ksub">Awaiting review: ${cb.awaiting_review || 0}</div></div>
+          <div class="kpi"><div class="klbl">Content Bank Target</div><div class="kval">${cb.target || 120}</div><div class="ksub">Candidates needing edit: ${cb.candidate_needs_edit || 0}</div></div>
+        </div>
+        <div class="grid2" style="margin-top:0;">
+          <div class="panel top-green">
+            <div class="ptitle-h"><span>🎬 Eddie Working Right Now</span></div>
+            <div class="list-stack">${workHtml}</div>
+          </div>
+          <div class="panel top-sky">
+            <div class="ptitle-h"><span>📋 Top Priority Edit Queue (Top 20)</span></div>
+            <div class="list-stack">${qHtml}</div>
+          </div>
+        </div>`;
+    }
+
+    function renderMusicTab(d) {
+      const list = d.music || [];
+      if (!list.length) return `<div class="empty">No upcoming music releases tracked right now.</div>`;
+      return list.map(m => {
+        const daysLeft = m.release_day ? Math.ceil((new Date(m.release_day + "T00:00:00Z").getTime() - Date.now()) / 86400000) : null;
+        const msHtml = (m.milestones || []).map(ms => `
+          <div class="item-card">
+            <div>
+              <div style="margin-bottom:3px;"><span class="badge b-purple">${esc(ms.day || "Milestone")}</span></div>
+              <h4>${esc(ms.title)}</h4>
+              <p>${esc(ms.status)}</p>
+            </div>
+          </div>`).join("");
+        return `
+          <div class="panel top-purple" style="margin-bottom:14px;">
+            <div class="ptitle-h">
+              <span>🎵 ${esc(m.release)}</span>
+              <span class="badge b-sky">Release: ${esc(m.release_day)}${daysLeft !== null ? ` (${daysLeft >= 0 ? daysLeft + "d left" : "Live"})` : ""}</span>
+            </div>
+            <div class="list-stack">${msHtml}</div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderRulesTab() {
+      return `
+        <div class="grid2" style="margin-top:0;">
+          <div class="panel top-amber">
+            <div class="ptitle-h">🛡️ The 6 Unbreakable Brand Rules</div>
+            <div class="rule-item"><strong>1. Regular Instagram Feed = Genuine People Reactions ONLY</strong><span>All solo playing, duets, jams, guest players, and healing reels go to <strong>Instagram Trial Reels ONLY</strong>, never regular IG feed.</span></div>
+            <div class="rule-item"><strong>2. YouTube Long-Form Posting Times (Lisbon)</strong><span>Healing / 1-Hour Meditation = <strong>15:00 Lisbon (23:00 PH)</strong>. Performance / Beatbox / Jam = <strong>17:00 Lisbon (01:00 PH)</strong>.</span></div>
+            <div class="rule-item"><strong>3. Curious Hooks &amp; Title Case (Zero Boring Titles)</strong><span>Never write literal or duration titles ("30 calm seconds", "I trumpet and sing"). Spark curiosity or feeling in Eldar's voice.</span></div>
+            <div class="rule-item"><strong>4. System Handles Hz Automatically</strong><span>Do not guess or rewrite musical frequencies (65/69/73 Hz). Our system verifies Hz automatically.</span></div>
+            <div class="rule-item"><strong>5. Buyer-Gift Tutorial Playlist Stays Unlisted</strong><span>Never set unlisted buyer-gift playlists or private drafts to public without Eldar's explicit tap.</span></div>
+            <div class="rule-item"><strong>6. Morning Readiness Deadline: 10:00 AM Lisbon / 18:00 PH</strong><span>Have daily schedule checks, Eddie pre-reviews, and your 3-line summary ready by 10:00 AM Lisbon (or prepare the night before on hospital shift days).</span></div>
+          </div>
+          <div class="panel top-sky">
+            <div class="ptitle-h">🤖 Team Bot Directory (Who Owns What)</div>
+            <div class="rule-item"><strong>Paige (Sean + Paige)</strong><span>7-day calendar, captions, titles, comments, scheduling YT / FB / IG / TikTok. Say <code>"update calendar"</code> anytime.</span></div>
+            <div class="rule-item"><strong>Eddie (Sean + Eddie)</strong><span>DaVinci editing, cuts, hooks, re-edits. New previews come to Sean first with <strong>Pass to Eldar / Needs Fixes</strong> buttons.</span></div>
+            <div class="rule-item"><strong>Trudy (Sean + Trudy)</strong><span>Trends, viral formats, text hook tests, filming ideas.</span></div>
+            <div class="rule-item"><strong>Annie (Sean + Annie)</strong><span>Analytics, views, retention, IG/FB diagnostics, and Friday meeting numbers.</span></div>
+            <div class="rule-item"><strong>Mel (Sean + Mel)</strong><span>Spotify &amp; music release plans and milestones.</span></div>
+            <div class="rule-item"><strong>Carl (Sean + Carl)</strong><span>Daily checklists, onboarding coach, and Friday agenda prep.</span></div>
+            <div class="rule-item" style="border-color:var(--amber-bd);"><strong>Eldar-Only (Never Shared)</strong><span>Wes (website/thumbnails), Sid (shipping/orders), Billy (accounting/tax), money, contracts, legal, deleting, and outside messages.</span></div>
+          </div>
+        </div>`;
+    }
+
+    function render() {
+      const d = STATE.data;
+      if (!d) return;
+      const gateWaiting = (d.sean_gate || []).filter(g => g.status === "awaiting_sean").length;
+      const totalReviews = gateWaiting + (d.pending_actions || []).length;
+      const workingN = (d.eddie_pipeline && d.eddie_pipeline.working ? d.eddie_pipeline.working.length : 0);
+      const syncAge = d.synced_at ? relAgo(d.synced_at) : relAgo(d.platform_checked_at);
+
+      let body = "";
+      if (STATE.tab === "calendar") body = renderCalendarTab(d);
+      else if (STATE.tab === "reviews") body = renderReviewsTab(d);
+      else if (STATE.tab === "queue") body = renderQueueTab(d);
+      else if (STATE.tab === "music") body = renderMusicTab(d);
+      else body = renderRulesTab();
+
+      document.getElementById("app").innerHTML = `
+        <div class="topbar">
+          <div class="brand">
+            <div class="logo">🍓</div>
+            <div>
+              <h1>LSM CONTENT HUB</h1>
+              <div class="sub">Live shared view for Eldar &amp; Sean · Auto-updates every 3 min when schedules change</div>
+            </div>
+          </div>
+          <div class="controls">
+            <span class="live-pill"><span class="dot"></span>Synced ${esc(syncAge)}</span>
+            <button class="btn ${STATE.tzMode === "lisbon" ? "active" : ""}" onclick="setTz('lisbon')">Lisbon</button>
+            <button class="btn ${STATE.tzMode === "both" ? "active" : ""}" onclick="setTz('both')">Lisbon + PH</button>
+            <button class="btn ${STATE.tzMode === "ph" ? "active" : ""}" onclick="setTz('ph')">PH (+8h)</button>
+            <button class="btn" onclick="loadData(true)">↻ Refresh</button>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab ${STATE.tab === "calendar" ? "active" : ""}" onclick="setTab('calendar')">📅 Live Calendar</button>
+          <button class="tab ${STATE.tab === "reviews" ? "active" : ""}" onclick="setTab('reviews')">👀 Reviews &amp; Previews <span class="tbadge ${totalReviews ? "warn" : ""}">${totalReviews}</span></button>
+          <button class="tab ${STATE.tab === "queue" ? "active" : ""}" onclick="setTab('queue')">🎬 Eddie Queue <span class="tbadge">${workingN} live</span></button>
+          <button class="tab ${STATE.tab === "music" ? "active" : ""}" onclick="setTab('music')">🎵 Music Releases</button>
+          <button class="tab ${STATE.tab === "rules" ? "active" : ""}" onclick="setTab('rules')">📋 Playbook &amp; Rules</button>
+        </div>
+
+        ${body}
+      `;
+    }
+
+    function setTab(t) { STATE.tab = t; render(); }
+    function setSpan(n) { STATE.span = n; render(); }
+    function toggleYesterday() { STATE.showYesterday = !STATE.showYesterday; render(); }
+    function setTz(m) { STATE.tzMode = m; render(); }
+    function setActionFilter(b) { STATE.actionFilter = b; render(); }
+    function toggleDay(day) { STATE.expanded[day] = !STATE.expanded[day]; render(); }
+
+    loadData(false);
+    setInterval(() => loadData(false), 60000);
+  </script>
+</body>
+</html>
